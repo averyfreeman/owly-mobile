@@ -1,6 +1,6 @@
 # Owly Android — OpenAPI roadmap and transport contract
 
-- **Backend baseline:** v0.6.0 at `b3ecb39b01dc104cb002c3781084479edf2a83e6`
+- **Backend baseline:** v0.6.0 at release commit `abcca445788ba23de1f7980aa407d35c53625fba`
 - **Spec file:** [`openapi.json`](./openapi.json)
 - **Pinned snapshot:** [`../contracts/openapi.json`](../contracts/openapi.json)
 - **Lock metadata:** [`../contracts/contract.lock.json`](../contracts/contract.lock.json)

@@ -6,7 +6,7 @@ The marker in each ticket body is stable. `scripts/sync-issues.py` uses it to pr
 
 <!-- owly-mobile-ticket: 01 -->
 
-**What to build:** Refresh the mobile contract against gateway v0.6.0 revision `b3ecb39b01dc104cb002c3781084479edf2a83e6`, preserve separate local/shared snapshots, and record that Android can merge and release independently from iOS.
+**What to build:** Refresh the mobile contract against gateway v0.6.0 release commit `abcca445788ba23de1f7980aa407d35c53625fba`, preserve separate local/shared snapshots, and record that Android can merge and release independently from iOS.
 
 **Blocked by:** None
 

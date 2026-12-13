@@ -10,7 +10,7 @@ Android may merge and release independently from iOS. Shared gateway contracts, 
 
 The user supplies an HTTPS gateway URL and a one-time pairing or invitation code. The client calls `POST /api/auth/login` with `X-Pairing-Code`, `client=mobile-android`, and a 30-day `ttl_secs` value. It stores `base_url`, `token`, and `expires_at` in app-private encrypted storage backed by Android Keystore. It validates the session at launch and foreground, and calls `POST /api/auth/logout` before clearing local state on sign out.
 
-The contract refresh pins the gateway `v0.6.0` revision `b3ecb39b01dc104cb002c3781084479edf2a83e6` and records separate local and shared gateway snapshots. Local mode exposes the main router and a WebSocket that currently returns completed replies. Shared mode exposes the employee session, HTTP chat, history, and owner routes. The app derives capabilities from the advertised OpenAPI document and explains unavailable operations.
+The contract refresh pins the gateway `v0.6.0` release commit `abcca445788ba23de1f7980aa407d35c53625fba` and records separate local and shared gateway snapshots. Local mode exposes the main router and a WebSocket that currently returns completed replies. Shared mode exposes the employee session, HTTP chat, history, and owner routes. The app derives capabilities from the advertised OpenAPI document and explains unavailable operations.
 
 Before authenticated work, the app fetches `/api/openapi.json`, requires OpenAPI 3.1 and a compatible API major/minor, and accepts patch differences. An incompatible or unverifiable gateway leaves saved credentials intact and shows the expected and observed versions.
 

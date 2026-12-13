@@ -11,6 +11,20 @@
           "message": {
             "type": "string"
           },
+          "reasoning_effort": {
+            "description": "Optional per-request reasoning effort override (clamped per model)",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "session_id": {
             "description": "Resume a conversation session",
             "type": [
@@ -35,6 +49,16 @@
       "ChatResponse": {
         "properties": {
           "model": {
+            "type": "string"
+          },
+          "reasoning_effort": {
+            "description": "Effective clamped reasoning effort used for the turn",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "xhigh"
+            ],
             "type": "string"
           },
           "response": {
@@ -104,6 +128,9 @@
                   "minimum": 0,
                   "type": "integer"
                 },
+                "preview": {
+                  "type": "string"
+                },
                 "title": {
                   "type": "string"
                 },
@@ -115,6 +142,7 @@
               "required": [
                 "id",
                 "title",
+                "preview",
                 "updated_at",
                 "created_at",
                 "message_count"
@@ -763,6 +791,19 @@
                   "model": {
                     "type": "string"
                   },
+                  "reasoning_effort": {
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "use_as_default": {
                     "default": false,
                     "type": "boolean"
@@ -793,7 +834,7 @@
             "ownerBearerAuth": []
           }
         ],
-        "summary": "Apply an authorized Codex model selection"
+        "summary": "Apply an authorized Codex model and default reasoning effort selection"
       }
     },
     "/api/providers/openai-codex/models": {

@@ -8,7 +8,7 @@
 ## Global constraints
 
 - Android is independently mergeable and releasable from iOS.
-- Pin gateway v0.6.0 revision `b3ecb39b01dc104cb002c3781084479edf2a83e6` and keep local/shared OpenAPI snapshots distinct.
+- Pin gateway v0.6.0 release commit `abcca445788ba23de1f7980aa407d35c53625fba` and keep local/shared OpenAPI snapshots distinct.
 - Use HTTPS/WSS in release builds, Android Keystore-backed session storage, and process-memory-only owner credentials.
 - No automatic chat replay after an ambiguous network failure.
 - Run `./gradlew testDebugUnitTest lintDebug assembleDebug` for every milestone. Add connected tests when an emulator is available.

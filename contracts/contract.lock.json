@@ -1,13 +1,13 @@
 {
   "backend": {
-    "commit": "b3ecb39b01dc104cb002c3781084479edf2a83e6",
+    "commit": "abcca445788ba23de1f7980aa407d35c53625fba",
     "contract": "docs/openapi.json",
     "repository": "averyfreeman/owly-backend",
     "version": "0.6.0"
   },
   "mobile": {
     "openapi": "3.1.0",
-    "snapshot_sha256": "95114b3ccbaee9e35b5d5b3927fb91a5d1ec5784594b9a4550a82483c33a6580",
+    "snapshot_sha256": "f85d7c649ffe3130b738a2f61c3a7f455a76b904b8ac3ade9ce09ac3f457efc5",
     "snapshots": [
       "contracts/openapi.json",
       "docs/openapi.json"

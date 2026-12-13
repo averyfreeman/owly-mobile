@@ -1,7 +1,7 @@
 # Owly Mobile Client — Engineering Handoff (`HANDOFF.md`)
 
 - **Repository:** `averyfreeman/owly-mobile`
-- **Backend Contract:** `averyfreeman/owly-backend` v0.6.0 at commit `b3ecb39b01dc104cb002c3781084479edf2a83e6` (`GET /api/openapi.json`, pinned in `contracts/contract.lock.json`)
+- **Backend Contract:** `averyfreeman/owly-backend` v0.6.0 at release commit `abcca445788ba23de1f7980aa407d35c53625fba` (`GET /api/openapi.json`, pinned in `contracts/contract.lock.json`)
 - **Platform:** Standalone native **Android (Kotlin + Jetpack Compose)**. iOS may consume this contract later; it is not an Android delivery gate.
 
 ---
@@ -120,7 +120,7 @@ optional and does not block Android delivery.
 ## 4. Verification & CI Gates
 
 Before any milestone is marked complete:
-1. **Contract Sync:** Run `python3 scripts/contracts.py check --backend ../owly-backend`. To refresh, use `python3 scripts/contracts.py refresh --backend ../owly-backend`; it reads only pinned commit `b3ecb39b01dc104cb002c3781084479edf2a83e6` and updates both snapshots plus the lock file.
+1. **Contract Sync:** Run `python3 scripts/contracts.py check --backend ../owly-backend`. To refresh, use `python3 scripts/contracts.py refresh --backend ../owly-backend`; it reads only pinned release commit `abcca445788ba23de1f7980aa407d35c53625fba` and updates both snapshots plus the lock file.
 2. **Android:** `./gradlew testDebugUnitTest lintDebug assembleDebug`
 3. **Runtime verification:** Compare sanitized local/shared captures with the versioned fixtures; never commit credentials or dynamic session identifiers.
 4. **iOS:** Optional follow-up; no iOS build or parity sign-off is required for Android Ticket 01.

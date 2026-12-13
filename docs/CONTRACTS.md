@@ -1,7 +1,7 @@
 # Android gateway contract
 
 Ticket 01 pins the Android client to the Owly backend **v0.6.0** contract at
-`b3ecb39b01dc104cb002c3781084479edf2a83e6`. The pin is recorded in
+`abcca445788ba23de1f7980aa407d35c53625fba`. The pin is recorded in
 [`contracts/contract.lock.json`](../contracts/contract.lock.json). Both
 [`contracts/openapi.json`](../contracts/openapi.json) and
 [`docs/openapi.json`](./openapi.json) are byte-for-byte exports of
