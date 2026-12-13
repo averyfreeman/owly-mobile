@@ -46,7 +46,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: averyfreeman/owly-backend
-          ref: b3ecb39b01dc104cb002c3781084479edf2a83e6
+          ref: abcca445788ba23de1f7980aa407d35c53625fba
           path: owly-backend
           persist-credentials: false
       - name: Set up JDK 17
