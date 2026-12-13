@@ -108,6 +108,8 @@
 
 **Blocked by:** Task 1
 
+The current gateway baseline is v0.6.0 at release commit `abcca445788ba23de1f7980aa407d35c53625fba`; this task remains blocked until a subsequent backend release provides incremental frames.
+
 **Files:**
 - Create: versioned WebSocket fixtures under `contracts/fixtures/`
 - Modify: backend in its own linked change, then update mobile snapshots

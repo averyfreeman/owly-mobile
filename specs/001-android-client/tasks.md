@@ -75,6 +75,8 @@ The marker in each ticket body is stable. `scripts/sync-issues.py` uses it to pr
 
 **What to build:** A linked backend change and frame fixtures for incremental text and tool events in both local and shared gateway modes.
 
+**Current gateway baseline:** v0.6.0 release commit `abcca445788ba23de1f7980aa407d35c53625fba`; true streaming requires a subsequent backend release.
+
 **Blocked by:** 01
 
 - [ ] Emit ordered `chunk`, `tool_call`, `tool_result`, `done`, and `error` frames.
