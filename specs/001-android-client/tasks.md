@@ -12,11 +12,11 @@ The marker in each ticket body is stable. `scripts/sync-issues.py` uses it to pr
 
 **Produces:** Deterministic contract refresh/check tooling, updated handoff and roadmap, route and WebSocket limitations documented.
 
-- [ ] Snapshot `/api/openapi.json` for local and shared gateway profiles.
-- [ ] Report path/method differences and use released `/api/providers/...` owner routes.
-- [ ] Verify snapshots contain no credentials or machine-local paths.
-- [ ] Run the committed contract check.
-- [ ] Preview the issue mirror, then use `--apply` only when approved. Preserve stable markers, update existing issues, and add REST `blocked_by` links by issue database ID.
+- [x] Snapshot `/api/openapi.json` for local and shared gateway profiles.
+- [x] Report path/method differences and use released `/api/providers/...` owner routes.
+- [x] Verify snapshots contain no credentials or machine-local paths.
+- [x] Run the committed contract check.
+- [x] Preview the issue mirror, then use `--apply` only when approved. Preserve stable markers, update existing issues, and add REST `blocked_by` links by issue database ID.
 
 ## Ticket 02 — Android build and emulator harness
 
@@ -28,9 +28,9 @@ The marker in each ticket body is stable. `scripts/sync-issues.py` uses it to pr
 
 **Produces:** Debug/release APKs, unit and instrumentation test tasks, sanitized QA artifacts.
 
-- [ ] Build with JDK 17, AGP 8.13.2, Gradle 8.13, Kotlin 2.3, SDK 36, and `minSdk 26`.
-- [ ] Run unit tests, lint, assemble, and connected tests when a device is available.
-- [ ] Keep signing inputs in CI secrets and verify APK checksum.
+- [x] Build with JDK 17, AGP 8.13.2, Gradle 8.13, Kotlin 2.3, SDK 36, and `minSdk 26`.
+- [x] Run unit tests, lint, assemble, and connected tests when a device is available.
+- [x] Keep signing inputs in CI secrets and verify APK checksum.
 
 ## Ticket 03 — M1 pairing and session restore
 
@@ -40,10 +40,10 @@ The marker in each ticket body is stable. `scripts/sync-issues.py` uses it to pr
 
 **Blocked by:** 01, 02
 
-- [ ] Pair local and shared fixtures with `X-Pairing-Code` and `client=mobile-android`.
-- [ ] Restore after process death and clear on confirmed logout or authentication loss.
-- [ ] Preserve credentials through offline and contract mismatch states.
-- [ ] Cover invalid code, expiry, revocation, throttling, and redacted diagnostics.
+- [x] Pair local and shared fixtures with `X-Pairing-Code` and `client=mobile-android`.
+- [x] Restore after process death and clear on confirmed logout or authentication loss.
+- [x] Preserve credentials through offline and contract mismatch states.
+- [x] Cover invalid code, expiry, revocation, throttling, and redacted diagnostics.
 
 ## Ticket 04 — Working chat over local WebSocket and shared HTTP
 
@@ -53,9 +53,9 @@ The marker in each ticket body is stable. `scripts/sync-issues.py` uses it to pr
 
 **Blocked by:** 03
 
-- [ ] Render completed replies and preserve HTTP thread IDs.
-- [ ] Mark local completed-only turns as unsaved when history is unavailable.
-- [ ] Handle malformed frames, unavailable transport, active-turn conflicts, and ambiguous disconnect without automatic replay.
+- [x] Render completed replies and preserve HTTP thread IDs.
+- [x] Mark local completed-only turns as unsaved when history is unavailable.
+- [x] Handle malformed frames, unavailable transport, active-turn conflicts, and ambiguous disconnect without automatic replay.
 
 ## Ticket 05 — First Android prerelease pipeline
 
@@ -104,9 +104,9 @@ The marker in each ticket body is stable. `scripts/sync-issues.py` uses it to pr
 
 **Blocked by:** 04
 
-- [ ] List/open history and resume supported threads.
-- [ ] Verify shared employee isolation and deleted-thread behavior.
-- [ ] Explain unsupported history routes rather than showing stale data.
+- [x] List/open history and resume supported threads.
+- [x] Verify shared employee isolation and deleted-thread behavior.
+- [x] Explain unsupported history routes rather than showing stale data.
 
 ## Ticket 09 — M4 status, cost, and memory
 
@@ -116,8 +116,8 @@ The marker in each ticket body is stable. `scripts/sync-issues.py` uses it to pr
 
 **Blocked by:** 03
 
-- [ ] Show status and cost data with loading, empty, retry, and offline states.
-- [ ] Implement memory list/add/delete where the gateway advertises the operations.
+- [x] Show status and cost data with loading, empty, retry, and offline states.
+- [x] Implement memory list/add/delete where the gateway advertises the operations.
 
 ## Ticket 10 — M5 cron and read-only config
 
@@ -127,9 +127,9 @@ The marker in each ticket body is stable. `scripts/sync-issues.py` uses it to pr
 
 **Blocked by:** 03
 
-- [ ] Validate schedule input and handle deletion errors.
-- [ ] Keep config read-only and redact secrets.
-- [ ] Gate operations missing from shared mode.
+- [x] Validate schedule input and handle deletion errors.
+- [x] Keep config read-only and redact secrets.
+- [x] Gate operations missing from shared mode.
 
 ## Ticket 11 — M6 host-owner OpenAI settings
 
