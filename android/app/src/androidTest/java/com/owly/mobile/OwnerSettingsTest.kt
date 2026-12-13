@@ -69,6 +69,9 @@ class OwnerSettingsTest {
         waitFor("Alternate model")
         compose.onNodeWithText("Alternate model").performScrollTo().performClick()
         waitFor("Alternate model · Selected")
+        compose.onNodeWithText("Lock owner settings").performScrollTo().performClick()
+        waitFor("Host-owner code")
+        compose.waitForIdle()
     }
 
     private fun waitFor(label: String) {

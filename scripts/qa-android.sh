@@ -102,11 +102,19 @@ if [ "${OWLY_RUN_CONNECTED:-0}" = "1" ]; then
     [ -f "$test_apk" ] || owly_die "instrumentation APK not found"
     adb -s "$SERIAL" install -r "$test_apk" > "${ARTIFACT_DIR}/test-install.log"
     runner=com.owly.mobile.debug.test/androidx.test.runner.AndroidJUnitRunner
-    adb -s "$SERIAL" shell am instrument --user 0 -w "$runner" > "${ARTIFACT_DIR}/connected-test.log" 2>&1
-    if ! tr -d '\r' < "${ARTIFACT_DIR}/connected-test.log" | rg -q '^OK \([1-9][0-9]* tests?\)$'; then
-        tail -60 "${ARTIFACT_DIR}/connected-test.log" >&2
-        owly_die "AndroidJUnitRunner did not report a passing test suite"
-    fi
+    test_log="${ARTIFACT_DIR}/connected-test.log"
+    : > "$test_log"
+    # Give each suite a clean Android process, as activities and Compose rules
+    # have separate lifecycles. Fail if a runner exits without a JUnit summary.
+    for test_class in ConversationTest LaunchTest OwnerSettingsTest; do
+        suite_log="${ARTIFACT_DIR}/${test_class}.log"
+        adb -s "$SERIAL" shell am instrument --user 0 -w -e class "com.owly.mobile.$test_class" "$runner" > "$suite_log" 2>&1
+        cat "$suite_log" >> "$test_log"
+        if ! tr -d '\r' < "$suite_log" | grep -Eq '^OK \([1-9][0-9]* tests?\)$'; then
+            tail -60 "$suite_log" >&2
+            owly_die "AndroidJUnitRunner did not report a passing $test_class suite"
+        fi
+    done
 fi
 
 if [ -n "${OWLY_BACKEND_URL:-}" ]; then
