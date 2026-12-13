@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import os
 import re
-import shlex
 import shutil
 import subprocess
 import sys
@@ -29,11 +28,10 @@ class Device:
     def __init__(self, adb_path: str, serial: str) -> None:
         self.adb = [adb_path, "-s", serial]
 
-    def run(self, *arguments: str, input_text: str | None = None) -> str:
+    def run(self, *arguments: str) -> str:
         try:
             return subprocess.run(
                 [*self.adb, *arguments],
-                input=input_text,
                 capture_output=True,
                 text=True,
                 check=True,
@@ -69,9 +67,12 @@ class Device:
         self.run("shell", "input", "tap", str(x), str(y))
 
     def enter(self, label: str, value: str) -> None:
+        # ADB forwards input through a device shell. Limit the argument to the
+        # fixture URL/code alphabet and never echo command output.
+        if not re.fullmatch(r"[A-Za-z0-9:/._ -]+", value):
+            raise SmokeFailure("Unsupported fixture input.")
         self.tap(label)
-        # Pass credentials via stdin and avoid echoing the UI hierarchy or ADB output.
-        self.run("shell", "sh", input_text=f"input text {shlex.quote(value.replace(' ', '%s'))}\n")
+        self.run("shell", "input", "text", value.replace(" ", "%s"))
 
 
 def smoke() -> None:

@@ -69,7 +69,13 @@ EOF
 if [ "$signed_status" = true ]; then
     apksigner="$(find "${ANDROID_SDK_ROOT:-}" -path '*/build-tools/*/apksigner' -type f -perm -111 2>/dev/null | sort -V | tail -1 || true)"
     [ -n "$apksigner" ] || owly_die "apksigner is required to verify a signed release APK"
-    "$apksigner" verify --verbose "$artifact" > "${ARTIFACT_DIR}/apksigner.txt"
+    "$apksigner" verify --verbose --print-certs "$artifact" > "${ARTIFACT_DIR}/apksigner.txt"
+    if [ -n "${OWLY_RELEASE_CERT_SHA256:-}" ]; then
+        actual="$(awk -F ': ' '/^Signer #1 certificate SHA-256 digest:/ { print $2 }' "${ARTIFACT_DIR}/apksigner.txt")"
+        [ "$actual" = "$OWLY_RELEASE_CERT_SHA256" ] || owly_die "release certificate fingerprint mismatch"
+    elif [ "${GITHUB_ACTIONS:-false}" = true ]; then
+        owly_die "OWLY_RELEASE_CERT_SHA256 is required for hosted signing"
+    fi
 else
     printf '%s\n' "unsigned local artifact; protected signing was not requested" > "${ARTIFACT_DIR}/apksigner.txt"
 fi

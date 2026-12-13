@@ -17,11 +17,11 @@ done
 [ -f "$APK" ] || { printf 'owly-release: APK not found: %s\n' "$APK" >&2; exit 1; }
 mkdir -p "$LOG_DIR"
 
-adb -s "$SERIAL" install "$APK" > "${LOG_DIR}/install.log"
+adb -s "$SERIAL" install -r "$APK" > "${LOG_DIR}/install.log"
 
-OWLY_RUN_AUTH_GATE=0 OWLY_BACKEND_URL="$OWLY_SMOKE_LOCAL_GATEWAY_URL" \
+OWLY_RUN_AUTH_GATE=0 OWLY_BACKEND_URL="${OWLY_SMOKE_LOCAL_HOST_URL:-$OWLY_SMOKE_LOCAL_GATEWAY_URL}" \
     OWLY_GATEWAY_PROFILE=local OWLY_RUN_AUTH_GATE=0 "${SCRIPT_DIR}/backend-tls-gate.sh" > "${LOG_DIR}/tls-local.log"
-OWLY_RUN_AUTH_GATE=0 OWLY_BACKEND_URL="$OWLY_SMOKE_SHARED_GATEWAY_URL" \
+OWLY_RUN_AUTH_GATE=0 OWLY_BACKEND_URL="${OWLY_SMOKE_SHARED_HOST_URL:-$OWLY_SMOKE_SHARED_GATEWAY_URL}" \
     OWLY_GATEWAY_PROFILE=shared OWLY_RUN_AUTH_GATE=0 "${SCRIPT_DIR}/backend-tls-gate.sh" > "${LOG_DIR}/tls-shared.log"
 
 OWLY_SMOKE_GATEWAY_URL="$OWLY_SMOKE_LOCAL_GATEWAY_URL" \
@@ -30,6 +30,9 @@ OWLY_SMOKE_GATEWAY_URL="$OWLY_SMOKE_LOCAL_GATEWAY_URL" \
     ANDROID_SERIAL="$SERIAL" python3 "${SCRIPT_DIR}/smoke-release-flow.py" 2>&1 \
     | tee "${LOG_DIR}/smoke-local.log"
 
+# Sign-out keeps the previous URL as a convenience. Start the shared profile
+# with clean app data so the fixture inputs exercise a separate enrollment.
+adb -s "$SERIAL" shell pm clear com.owly.mobile >/dev/null
 OWLY_SMOKE_GATEWAY_URL="$OWLY_SMOKE_SHARED_GATEWAY_URL" \
     OWLY_SMOKE_PAIRING_CODE="$OWLY_SMOKE_SHARED_PAIRING_CODE" \
     OWLY_SMOKE_EXPECTED_REPLY="$OWLY_SMOKE_SHARED_EXPECTED_REPLY" \

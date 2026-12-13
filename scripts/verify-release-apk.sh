@@ -23,6 +23,7 @@ while [ "$#" -gt 0 ]; do
 done
 [ -n "$APK" ] || owly_die "usage: verify-release-apk.sh --apk path [--sha256 hex] [--serial serial]"
 [ -f "$APK" ] || owly_die "APK not found: $APK"
+[ "$REQUIRE_SIGNED" != "1" ] || owly_require_java17
 
 actual_sha="$(owly_sha256 "$APK")"
 [ -z "$EXPECTED_SHA" ] || [ "$actual_sha" = "$EXPECTED_SHA" ] || owly_die "APK SHA-256 mismatch"

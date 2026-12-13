@@ -15,9 +15,16 @@ scripts/verify-release-apk.sh --apk artifacts/android-release/app-release.apk --
 `release-apk.sh` leaves local releases unsigned unless all four protected
 variables are present: `OWLY_RELEASE_KEYSTORE`,
 `OWLY_RELEASE_KEYSTORE_PASSWORD`, `OWLY_RELEASE_KEY_ALIAS`, and
-`OWLY_RELEASE_KEY_PASSWORD`. CI should provide those only from protected secret
-stores and set `OWLY_REQUIRE_SIGNED=1`; no publishing is performed by these
-scripts.
+`OWLY_RELEASE_KEY_PASSWORD`. The protected workflow provides these, verifies
+the public `OWLY_RELEASE_CERT_SHA256` fingerprint, and uses the workflow run
+number as the APK version code. The scripts do not publish directly.
+
+The protected workflow runs `qa-release-fixtures.py` with the checksum-verified
+backend release binary. It starts disposable local and shared daemons and a
+deterministic provider on loopback. The signed APK must reject the test CA
+before it is added to the API 36 emulator's system trust store. Then both
+profiles must pass chat, restart, and sign-out before the installed APK is
+compared with the release asset. Use a disposable emulator for this check.
 
 The fixture server is intentionally synthetic and local-only:
 
