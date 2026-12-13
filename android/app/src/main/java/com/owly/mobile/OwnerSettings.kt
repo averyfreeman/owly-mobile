@@ -159,14 +159,13 @@ internal fun OwnerScreen(access: GatewayAccess) {
                     break
                 }
                 val next = gateway.decode<OAuthFlow>("GET", "$oauthPath/${pathSegment(activeFlowId)}", active.token)
-                flow = next
                 pending = next.status == "pending"
-                if (!pending) {
-                    status = oauthStatus(next.status)
-                    if (next.status == "success") {
-                        models = gateway.decode("GET", "$codexPath/models", active.token)
-                    }
+                if (next.status == "success") {
+                    models = gateway.decode("GET", "$codexPath/models", active.token)
                 }
+                // A terminal flow changes the effect key and cancels this coroutine.
+                flow = next
+                if (!pending) status = oauthStatus(next.status)
             }
         } catch (e: CancellationException) {
             throw e
