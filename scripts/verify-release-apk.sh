@@ -32,7 +32,7 @@ actual_sha="$(owly_sha256 "$APK")"
 # intentionally not emitted to logs.
 unzip -tq "$APK" >/dev/null
 
-apksigner="$(find "${ANDROID_SDK_ROOT:-}" -path '*/build-tools/*/apksigner' -type f -perm -111 2>/dev/null | sort -V | tail -1 || true)"
+apksigner="$(owly_release_apksigner || true)"
 if [ -n "$apksigner" ]; then
     if "$apksigner" verify "$APK" >/dev/null 2>&1; then
         "$apksigner" verify --print-certs "$APK" > "${APK}.certs.txt"
@@ -40,7 +40,7 @@ if [ -n "$apksigner" ]; then
         owly_die "APK is not signed"
     fi
 elif [ "$REQUIRE_SIGNED" = "1" ]; then
-    owly_die "apksigner unavailable while signed APK is required"
+    owly_die "Android build-tools 36.0.0 is required to verify a signed release"
 fi
 
 if command -v aapt2 >/dev/null 2>&1; then

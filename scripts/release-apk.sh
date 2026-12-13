@@ -67,8 +67,7 @@ cat > "${ARTIFACT_DIR}/manifest.json" <<EOF
 EOF
 
 if [ "$signed_status" = true ]; then
-    apksigner="$(find "${ANDROID_SDK_ROOT:-}" -path '*/build-tools/*/apksigner' -type f -perm -111 2>/dev/null | sort -V | tail -1 || true)"
-    [ -n "$apksigner" ] || owly_die "apksigner is required to verify a signed release APK"
+    apksigner="$(owly_release_apksigner)" || owly_die "Android build-tools 36.0.0 is required for release signing"
     "$apksigner" verify --verbose --print-certs "$artifact" > "${ARTIFACT_DIR}/apksigner.txt"
     if [ -n "${OWLY_RELEASE_CERT_SHA256:-}" ]; then
         actual="$(awk -F ': ' '/^Signer #1 certificate SHA-256 digest:/ { print $2 }' "${ARTIFACT_DIR}/apksigner.txt")"

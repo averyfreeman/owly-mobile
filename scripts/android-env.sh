@@ -102,6 +102,12 @@ owly_find_avdmanager() {
 owly_sdkmanager_or_empty() { owly_find_sdkmanager 2>/dev/null || true; }
 owly_avdmanager_or_empty() { owly_find_avdmanager 2>/dev/null || true; }
 
+owly_release_apksigner() {
+    # Keep signer verification and the fingerprint format tied to the QA toolchain.
+    local signer="${ANDROID_SDK_ROOT:-}/build-tools/36.0.0/apksigner"
+    [ -x "$signer" ] && printf '%s\n' "$signer"
+}
+
 owly_gradle() {
     owly_require_wrapper
     owly_select_android_sdk || true

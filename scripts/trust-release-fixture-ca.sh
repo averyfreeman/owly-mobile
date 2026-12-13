@@ -29,7 +29,16 @@ chown root:root "$overlay" "$overlay/$anchor"
 chcon u:object_r:system_file:s0 "$overlay" "$overlay"/*
 zygotes="$(pidof zygote64 zygote || true)"
 [ -n "$zygotes" ]
-for pid in $zygotes; do
-    nsenter -t "$pid" -m -- mount -o bind "$overlay" "$store"
+mounted=" "
+for pid in $zygotes $(pidof usap64 usap32 || true); do
+    # The emulator may have pre-forked app processes before fixture setup.
+    namespace="$(readlink "/proc/$pid/ns/mnt")" || continue
+    case "$mounted" in *" $namespace "*) continue ;; esac
+    if nsenter -t "$pid" -m -- mount -o bind "$overlay" "$store"; then
+        mounted="$mounted$namespace "
+    elif [ -d "/proc/$pid" ]; then
+        exit 1
+    fi
 done
+[ "$mounted" != " " ]
 ANDROID
