@@ -95,7 +95,17 @@ sed -E 's/(Authorization: Bearer[[:space:]]+|X-Pairing-Code:[[:space:]]*)[^[:spa
 rm -f "${ARTIFACT_DIR}/logcat.raw"
 
 if [ "${OWLY_RUN_CONNECTED:-0}" = "1" ]; then
-    owly_gradle --no-daemon :app:connectedDebugAndroidTest > "${ARTIFACT_DIR}/connected-test.log" 2>&1
+    # Run the same AndroidJUnitRunner without Gradle's separate managed-test
+    # platform, which adds host-only dependencies to this device-side check.
+    owly_gradle --no-daemon :app:assembleDebugAndroidTest > "${ARTIFACT_DIR}/test-build.log" 2>&1
+    test_apk="${OWLY_ANDROID_ROOT}/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+    [ -f "$test_apk" ] || owly_die "instrumentation APK not found"
+    adb -s "$SERIAL" install -r "$test_apk" > "${ARTIFACT_DIR}/test-install.log"
+    adb -s "$SERIAL" shell am instrument -w +        com.owly.mobile.debug.test/androidx.test.runner.AndroidJUnitRunner +        > "${ARTIFACT_DIR}/connected-test.log" 2>&1
+    if ! tr -d '\r' < "${ARTIFACT_DIR}/connected-test.log" | rg -q '^OK \([1-9][0-9]* tests?\)$'; then
+        tail -60 "${ARTIFACT_DIR}/connected-test.log" >&2
+        owly_die "AndroidJUnitRunner did not report a passing test suite"
+    fi
 fi
 
 if [ -n "${OWLY_BACKEND_URL:-}" ]; then

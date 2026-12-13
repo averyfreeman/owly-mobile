@@ -178,7 +178,7 @@ jobs:
           target: google_apis
           arch: x86_64
           emulator-port: 5554
-          emulator-options: -no-window -no-audio -no-boot-anim
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -writable-system
           disable-animations: true
           script: python3 scripts/qa-release-fixtures.py "$RUNNER_TEMP/owly-backend/owlyd"
       - name: Upload signed prerelease evidence
