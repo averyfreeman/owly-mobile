@@ -82,7 +82,7 @@ The marker in each ticket body is stable. `scripts/sync-issues.py` uses it to pr
 - [ ] Emit ordered `chunk`, `tool_call`, `tool_result`, `done`, and `error` frames.
 - [ ] Define persistence, reconnect, cancellation, and employee/thread isolation guarantees.
 - [ ] Release and pin a gateway revision before mobile streaming work starts.
-- [ ] When the backend issue exists, run `--apply --backend-repo ... --backend-streaming-issue ...` to link its database ID to ticket 06.
+- [x] Link backend streaming issue [owly-backend#21](https://github.com/averyfreeman/owly-backend/issues/21) as a GitHub blocker for ticket 06.
 
 ## Ticket 07 — Complete M2 streaming chat
 
@@ -139,7 +139,7 @@ The marker in each ticket body is stable. `scripts/sync-issues.py` uses it to pr
 
 **Blocked by:** 03
 
-- [ ] Exchange, validate, expire, and revoke the owner token in process memory only.
-- [ ] Show API-key source, selected state, verification outcome, set, and clear behavior without exposing key material.
-- [ ] Start, poll, cancel browser OAuth and select a model.
-- [ ] Verify employee sessions cannot access owner routes and environment keys cannot be removed.
+- [x] Exchange, validate, expire, and revoke the owner token in process memory only.
+- [x] Show API-key source, selected state, verification outcome, set, and clear behavior without exposing key material.
+- [x] Start, poll, cancel browser OAuth and select a model.
+- [x] Verify employee sessions cannot access owner routes and environment keys cannot be removed.
