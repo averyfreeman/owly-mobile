@@ -15,13 +15,34 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
+/**
+ * Represents a single tool invocation observed during a chat turn.
+ *
+ * @property name Tool name reported by the gateway.
+ * @property output Completed tool output text, or `null` while the tool is still running.
+ */
 internal data class ToolActivity(val name: String, val output: String? = null)
 
+/**
+ * Immutable accumulator for a single assistant chat turn across WebSocket or HTTP events.
+ *
+ * @property text Accumulated assistant response text.
+ * @property tools Ordered list of tool invocations observed during the turn.
+ * @property complete `true` once a terminal completion event has been accepted.
+ */
 internal data class ChatTurn(
     val text: String = "",
     val tools: List<ToolActivity> = emptyList(),
     val complete: Boolean = false,
 ) {
+    /**
+     * Applies an inbound [SocketEvent] and returns the updated [ChatTurn].
+     *
+     * @param event Decoded WebSocket frame from `/ws/chat`.
+     * @return Updated [ChatTurn] reflecting [event].
+     * @throws InterruptedTurn if required fields are missing or a `tool_result` has no matching pending call.
+     * @throws ChatRejected if the gateway emits a terminal `"error"` event.
+     */
     fun accept(event: SocketEvent): ChatTurn = when (event.type) {
         "chunk" -> copy(text = text + (event.content ?: throw InterruptedTurn()))
         "tool_call" -> copy(tools = tools + ToolActivity(event.name ?: throw InterruptedTurn()))
@@ -40,8 +61,32 @@ internal data class ChatTurn(
 
 private class ChatRejected : IOException()
 
+/**
+ * Single rendered message bubble in the chat timeline.
+ *
+ * @property role Message author role (`"user"` or `"assistant"`).
+ * @property text Rendered message body.
+ * @property tools Tool activities attached to an assistant turn.
+ */
 internal data class ChatEntry(val role: String, val text: String, val tools: List<ToolActivity> = emptyList())
 
+/**
+ * Single immutable UI state snapshot exposed by [OwlyViewModel].
+ *
+ * @property origin Last paired or currently active gateway origin URL.
+ * @property starting `true` during initial cold-start session restoration.
+ * @property connectionBusy `true` while pairing, validating, or signing out.
+ * @property profile Advertised OpenAPI capability profile for the active gateway.
+ * @property sessionActive `true` once the saved or newly paired session is validated.
+ * @property connectionError User-facing error message for connection/auth operations.
+ * @property entries Messages currently displayed in the active chat view.
+ * @property threadId Active durable thread ID on shared gateways, or `null` for new/local turns.
+ * @property chatBusy `true` while waiting for an assistant reply.
+ * @property chatError User-facing error message for the active chat turn.
+ * @property history Loaded employee-scoped conversation summaries.
+ * @property historyBusy `true` while loading thread history or opening a saved thread.
+ * @property historyError User-facing error message for history operations.
+ */
 internal data class OwlyState(
     val origin: String = "",
     val starting: Boolean = true,
@@ -58,9 +103,17 @@ internal data class OwlyState(
     val historyError: String? = null,
 )
 
+/**
+ * Lifecycle-aware state holder coordinating pairing, session restoration, chat transport
+ * selection (local `/ws/chat` vs shared HTTP `/api/chat`), history loading, and
+ * capability-gated settings access.
+ *
+ * @param application Android application used to instantiate [KeystoreSessionStore].
+ */
 internal class OwlyViewModel(application: Application) : AndroidViewModel(application) {
     private val store: SessionStore = KeystoreSessionStore(application)
     private val mutable = MutableStateFlow(OwlyState())
+    /** Observable [OwlyState] stream collected by Compose UI screens. */
     val state = mutable.asStateFlow()
     private var session: SavedSession? = null
     private var connection: Job? = null
@@ -68,11 +121,22 @@ internal class OwlyViewModel(application: Application) : AndroidViewModel(applic
     private var historyJob: Job? = null
     private var initialized = false
 
+    /**
+     * Re-validates the saved session when the activity enters the foreground,
+     * unless a connection job is already in flight.
+     */
     fun foreground() {
         if (connection?.isActive == true) return
         refresh()
     }
 
+    /**
+     * Loads any persisted session on first run, checks OpenAPI compatibility,
+     * and validates the bearer token against `GET /api/auth/session`.
+     *
+     * Leaves saved credentials intact on transient network or contract-mismatch errors,
+     * and clears them only on expiry or confirmed `401` revocation.
+     */
     fun refresh() = connectJob {
         if (!initialized) {
             initialized = true
@@ -108,6 +172,13 @@ internal class OwlyViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
+    /**
+     * Pairs the app against [origin] using a one-time pairing or invitation [code]
+     * and stores the returned 30-day session in [KeystoreSessionStore].
+     *
+     * @param origin User-supplied HTTPS (or debug loopback) gateway origin URL.
+     * @param code Six-digit local pairing code or shared gateway invitation code.
+     */
     fun pair(origin: String, code: String) = connectJob {
         val url = gatewayOrigin(origin, BuildConfig.DEBUG)
         val gateway = Gateway(url)
@@ -126,6 +197,10 @@ internal class OwlyViewModel(application: Application) : AndroidViewModel(applic
         )
     }
 
+    /**
+     * Attempts best-effort remote session revocation via `POST /api/auth/logout`,
+     * cancels in-flight chat/history work, and wipes the locally persisted session.
+     */
     fun signOut() = connectJob {
         val saved = session ?: return@connectJob
         turn?.cancel()
@@ -143,12 +218,26 @@ internal class OwlyViewModel(application: Application) : AndroidViewModel(applic
         if (forget() && !revoked) message("Signed out here. The gateway could not confirm revocation.")
     }
 
+    /**
+     * Clears the active chat transcript and detaches any selected shared thread ID.
+     *
+     * Ignored while a turn is actively running.
+     */
     fun newChat() {
         if (state.value.chatBusy) return
         historyJob?.cancel()
         mutable.update { it.copy(entries = emptyList(), threadId = null, chatError = null, historyBusy = false) }
     }
 
+    /**
+     * Sends [prompt] over the active gateway's chat transport.
+     *
+     * Uses `/ws/chat` for unsaved turns on local gateways (falling back to HTTP on
+     * [SocketUnavailable]) and `POST /api/chat` on shared gateways or resumed threads.
+     * Enforces a 32 KB UTF-8 limit and never silently replays after an ambiguous disconnect.
+     *
+     * @param prompt Raw prompt text entered by the user.
+     */
     fun send(prompt: String) {
         val content = prompt.trim()
         val snapshot = state.value
@@ -198,6 +287,10 @@ internal class OwlyViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
+    /**
+     * Fetches employee-scoped saved conversation summaries via `GET /api/history`
+     * when advertised by the active [GatewayProfile].
+     */
     fun loadHistory() {
         val snapshot = state.value
         if (snapshot.profile?.has("get", "/api/history") != true) return
@@ -208,6 +301,13 @@ internal class OwlyViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
+    /**
+     * Loads a saved conversation thread by [id] via `GET /api/session/{thread_id}`,
+     * populates chat entries, and invokes [onOpened] on success.
+     *
+     * @param id Thread identifier from [HistoryItem.id].
+     * @param onOpened Navigation callback invoked after the thread is loaded into state.
+     */
     fun openThread(id: String, onOpened: () -> Unit) {
         val snapshot = state.value
         if (snapshot.chatBusy || snapshot.profile?.has("get", "/api/session/{thread_id}") != true) return
@@ -223,6 +323,12 @@ internal class OwlyViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
+    /**
+     * Creates a scoped [GatewayAccess] handle for settings sub-screens if a validated
+     * session and [GatewayProfile] are active.
+     *
+     * @return Active [GatewayAccess] handle, or `null` when signed out.
+     */
     fun access(): GatewayAccess? {
         val saved = session ?: return null
         val profile = state.value.profile ?: return null
@@ -322,12 +428,33 @@ internal class OwlyViewModel(application: Application) : AndroidViewModel(applic
     private fun gateway(origin: String) = Gateway(gatewayOrigin(origin, BuildConfig.DEBUG))
 }
 
+/**
+ * Authenticated gateway handle passed to capability-gated Settings screens.
+ *
+ * Automatically invalidates the employee session via [unauthorized] when a request
+ * returns HTTP 401.
+ *
+ * @property gateway Underlying [Gateway] transport client.
+ * @property token Active employee bearer token.
+ * @property profile Advertised OpenAPI capability profile.
+ * @param unauthorized Suspend callback triggered on HTTP 401 responses.
+ */
 internal class GatewayAccess(
     val gateway: Gateway,
     val token: String,
     val profile: GatewayProfile,
     private val unauthorized: suspend () -> Unit,
 ) {
+    /**
+     * Executes an authenticated gateway HTTP call and triggers session invalidation on HTTP 401.
+     *
+     * @param method HTTP verb.
+     * @param path Pre-encoded route path.
+     * @param body Optional JSON request body.
+     * @return Raw response body on HTTP 2xx.
+     * @throws GatewayFailure on non-2xx HTTP responses.
+     * @throws IOException on transport or TLS errors.
+     */
     suspend fun raw(method: String, path: String, body: String? = null): String {
         try {
             return gateway.raw(method, path, token, body)
@@ -337,9 +464,24 @@ internal class GatewayAccess(
         }
     }
 
+    /**
+     * Executes an authenticated HTTP `GET` request and decodes the JSON response into [T].
+     *
+     * @param path Pre-encoded route path.
+     * @return Decoded response of type [T].
+     * @throws GatewayFailure on non-2xx HTTP responses.
+     * @throws IOException on transport or TLS errors.
+     */
     suspend inline fun <reified T> get(path: String): T = wire.decodeFromString(raw("GET", path))
 }
 
+/**
+ * Maps transport, TLS, compatibility, and HTTP exceptions to concise, redacted
+ * user-facing error messages that never expose credentials or raw URLs.
+ *
+ * @param error Caught exception from a gateway operation.
+ * @return Sanitized human-readable message suitable for UI display.
+ */
 internal fun errorText(error: Throwable): String = when (error) {
     is CompatibilityFailure -> "This app requires Owly gateway API 0.6.x. Check the gateway version and try again."
     is GatewayFailure -> when (error.code) {

@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Shared, side-effect-free environment helpers for Owly Android scripts.
-# Intended to be sourced; it exports paths and helper functions only.
+# @file android-env.sh
+# @brief Shared, side-effect-free environment helpers for Owly Android scripts.
+# @description
+#   Intended to be sourced by other scripts; exports repository paths and helper
+#   functions for JDK 17 discovery, Android SDK selection, Gradle invocation,
+#   and SHA-256 hashing without printing secrets.
 
 set -euo pipefail
 

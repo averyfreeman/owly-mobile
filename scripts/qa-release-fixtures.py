@@ -24,6 +24,8 @@ REPLY = "Owly release fixture reply."
 
 
 class TestProvider(http.server.BaseHTTPRequestHandler):
+    """Loopback OpenAI-compatible mock provider returning deterministic fixture replies."""
+
     def log_message(self, *_args):
         pass
 
@@ -61,6 +63,7 @@ def quiet(*args, **kwargs):
 
 
 def check_ready(url, process, tls_context=None):
+    """Poll a fixture process's /health endpoint until it responds 200 or exits."""
     for _ in range(60):
         if process.poll() is not None:
             raise RuntimeError("Fixture exited before becoming ready")
@@ -78,6 +81,7 @@ def check_ready(url, process, tls_context=None):
 
 
 def tls_files(root):
+    """Generate an ephemeral self-signed CA and leaf certificate for 127.0.0.1 and 10.0.2.2."""
     ca = root / "ca.crt"
     ca_key = root / "ca.key"
     key = root / "leaf.key"
@@ -149,6 +153,7 @@ def launch(stack, *args, **kwargs):
 
 
 def main():
+    """Run untrusted-CA rejection and trusted local/shared TLS smoke tests on an emulator."""
     binary = Path(sys.argv[1]).resolve(strict=True)
     serial = os.environ.get("ANDROID_SERIAL", "emulator-5554")
     apk = Path(os.environ["OWLY_RELEASE_APK"]).resolve(strict=True)

@@ -35,14 +35,49 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
+/**
+ * Response wrapper returned by `GET /api/memory`.
+ *
+ * @property entries List of stored gateway memory key-value entries.
+ */
 @Serializable
 internal data class MemoryResponse(val entries: List<MemoryEntry>)
+
+/**
+ * Single memory record stored on the gateway.
+ *
+ * @property key Unique memory key.
+ * @property content Stored memory value.
+ */
 @Serializable
 internal data class MemoryEntry(val key: String, val content: String)
+
+/**
+ * Request payload for `POST /api/memory`.
+ *
+ * @property key Key to create or overwrite.
+ * @property content Content to persist under [key].
+ */
 @Serializable
 internal data class MemoryInput(val key: String, val content: String)
+
+/**
+ * Response wrapper returned by `GET /api/cron`.
+ *
+ * @property jobs Scheduled host jobs currently registered on the gateway.
+ */
 @Serializable
 internal data class ScheduleResponse(val jobs: List<ScheduleEntry>)
+
+/**
+ * Metadata for a scheduled gateway cron job.
+ *
+ * @property id Unique job identifier.
+ * @property name Optional human-readable job name.
+ * @property expression Optional cron schedule expression.
+ * @property command Host command executed by the schedule.
+ * @property enabled Whether the job is currently enabled.
+ */
 @Serializable
 internal data class ScheduleEntry(
     val id: String,
@@ -51,12 +86,44 @@ internal data class ScheduleEntry(
     val command: String,
     val enabled: Boolean,
 )
+
+/**
+ * Request payload for `POST /api/cron`.
+ *
+ * @property name Optional human-readable schedule name.
+ * @property schedule Cron expression describing the run cadence.
+ * @property command Host command to run on schedule.
+ * @property tz Optional IANA time zone identifier.
+ */
 @Serializable
 internal data class ScheduleInput(val name: String? = null, val schedule: String, val command: String, val tz: String? = null)
+
+/**
+ * Read-only sanitized gateway configuration returned by `GET /api/config`.
+ *
+ * @property format Serialization format reported by the gateway (e.g., `"toml"`).
+ * @property content Sanitized configuration text with secrets redacted by the host.
+ */
 @Serializable
 internal data class ConfigResponse(val format: String, val content: String)
+
+/**
+ * Response wrapper returned by `GET /api/cost`.
+ *
+ * @property cost Aggregated USD spend and token usage metrics.
+ */
 @Serializable
 internal data class CostResponse(val cost: CostSummary)
+
+/**
+ * Gateway token and USD cost totals across session, daily, and monthly windows.
+ *
+ * @property session Cumulative cost in USD for the current session.
+ * @property daily Cumulative cost in USD for the current day.
+ * @property monthly Cumulative cost in USD for the current month.
+ * @property tokens Total tokens consumed.
+ * @property requests Total model requests served.
+ */
 @Serializable
 internal data class CostSummary(
     @SerialName("session_cost_usd") val session: Double,
@@ -65,11 +132,30 @@ internal data class CostSummary(
     @SerialName("total_tokens") val tokens: Long,
     @SerialName("request_count") val requests: Long,
 )
+
+/**
+ * Response wrapper returned by `GET /api/cost/timeline`.
+ *
+ * @property timeline Chronological usage data points.
+ */
 @Serializable
 internal data class TimelineResponse(val timeline: List<TimelinePoint>)
+
+/**
+ * Single point in the gateway usage timeline.
+ *
+ * @property timestamp Epoch timestamp in milliseconds (UTC).
+ * @property tokens Total tokens recorded for this bucket.
+ */
 @Serializable
 internal data class TimelinePoint(@SerialName("ts_ms") val timestamp: Long, val tokens: Long)
 
+/**
+ * Displays gateway status metadata along with capability-gated USD cost summaries
+ * and daily token usage history (Milestone M4).
+ *
+ * @param access Authenticated [GatewayAccess] handle for loading operational routes.
+ */
 @Composable
 internal fun StatusScreen(access: GatewayAccess) {
     DataScreen("Status and cost", {
@@ -105,6 +191,12 @@ internal fun StatusScreen(access: GatewayAccess) {
     }
 }
 
+/**
+ * Displays gateway memory entries and provides capability-gated creation and
+ * confirmed deletion controls (Milestone M4).
+ *
+ * @param access Authenticated [GatewayAccess] handle for `/api/memory` routes.
+ */
 @Composable
 internal fun MemoryScreen(access: GatewayAccess) {
     var key by remember { mutableStateOf("") }
@@ -141,6 +233,12 @@ internal fun MemoryScreen(access: GatewayAccess) {
     }
 }
 
+/**
+ * Lists scheduled gateway cron jobs and provides confirmation-gated creation and
+ * deletion controls where advertised by the gateway profile (Milestone M5).
+ *
+ * @param access Authenticated [GatewayAccess] handle for `/api/cron` routes.
+ */
 @Composable
 internal fun ScheduleScreen(access: GatewayAccess) {
     var name by remember { mutableStateOf("") }
@@ -205,6 +303,11 @@ internal fun ScheduleScreen(access: GatewayAccess) {
     }
 }
 
+/**
+ * Renders the gateway's sanitized runtime configuration as read-only text (Milestone M5).
+ *
+ * @param access Authenticated [GatewayAccess] handle for `GET /api/config`.
+ */
 @Composable
 internal fun ConfigScreen(access: GatewayAccess) {
     DataScreen("Configuration", { access.get<ConfigResponse>("/api/config") }) { value, _ ->
@@ -213,6 +316,14 @@ internal fun ConfigScreen(access: GatewayAccess) {
     }
 }
 
+/**
+ * Reusable confirmation dialog guarding destructive delete actions across settings screens.
+ *
+ * @param title Dialog heading describing the destructive operation.
+ * @param label Human-readable identifier of the item being deleted.
+ * @param dismiss Callback invoked when the user cancels or dismisses the dialog.
+ * @param delete Callback invoked when the user confirms deletion.
+ */
 @Composable
 internal fun ConfirmDeletion(title: String, label: String, dismiss: () -> Unit, delete: () -> Unit) {
     AlertDialog(

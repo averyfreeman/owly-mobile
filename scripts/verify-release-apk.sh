@@ -1,5 +1,15 @@
 #!/usr/bin/env bash
-# Verify APK checksum, signature, package identity, and optionally installed bytes.
+# @file verify-release-apk.sh
+# @brief Verify release APK integrity, signature, package ID, and installed bytes.
+# @description
+#   Validates ZIP structure, SHA-256 digest, apksigner certificate chain,
+#   package identity via aapt2/aapt, and optional byte-equality against an APK
+#   pulled from a connected device.
+# @arg --apk path Path to the release APK to verify (required).
+# @arg --sha256 string Expected SHA-256 hex digest.
+# @arg --serial string Optional ADB serial for installed-byte comparison.
+# @arg --package string Expected Android package name (default: com.owly.mobile).
+# @arg --require-signed Fail if the APK is unsigned or apksigner is unavailable.
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

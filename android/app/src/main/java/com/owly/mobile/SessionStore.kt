@@ -12,12 +12,39 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
+/**
+ * Encrypted local persistence boundary for the paired employee gateway session.
+ *
+ * Implementations must isolate stored credentials from device backups and avoid
+ * storing volatile host-owner tokens.
+ */
 internal interface SessionStore {
+    /**
+     * Reads and decrypts the currently saved session, if any.
+     *
+     * @return The persisted [SavedSession], or `null` when no session is stored.
+     */
     fun read(): SavedSession?
+
+    /**
+     * Encrypts and atomically persists [session] to app-private storage.
+     *
+     * @param session Newly paired employee session to persist.
+     */
     fun save(session: SavedSession)
+
+    /**
+     * Securely erases the stored session ciphertext and deletes its encryption key.
+     */
     fun clear()
 }
 
+/**
+ * [SessionStore] backed by Android Keystore AES-256-GCM encryption and an [AtomicFile]
+ * stored inside [Context.getNoBackupFilesDir].
+ *
+ * @param context Android context used to resolve the app-private no-backup directory.
+ */
 internal class KeystoreSessionStore(context: Context) : SessionStore {
     private val file = AtomicFile(File(context.noBackupFilesDir, "gateway-session"))
     private val keys get() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }

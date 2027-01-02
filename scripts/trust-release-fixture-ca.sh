@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
-# Provision one test CA in an API 36 emulator. The overlay disappears at shutdown.
+# @file trust-release-fixture-ca.sh
+# @brief Provision an ephemeral test CA certificate in an API 36 Android emulator.
+# @description
+#   Binds a temporary Conscrypt APEX CA overlay across zygote and usap mount
+#   namespaces for release TLS fixture testing. The overlay disappears at shutdown.
+# @arg $1 string Emulator ADB serial number.
+# @arg $2 path Path to the PEM-encoded test CA certificate.
 set -euo pipefail
 serial="${1:?emulator serial required}"
 ca="${2:?CA path required}"

@@ -1,4 +1,9 @@
-// Release QA only. Terminate TLS for a loopback gateway, including WS upgrades.
+// Command release-fixture-proxy terminates TLS (including WebSocket upgrades)
+// in front of a loopback Owly fixture gateway during Android release QA.
+//
+// Usage:
+//
+//	proxy BACKEND_PORT CERT KEY ADDRESS_FILE
 package main
 
 import (

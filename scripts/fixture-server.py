@@ -23,6 +23,7 @@ EXPIRES_AT = "2099-01-01T00:00:00Z"
 
 
 def load_contract() -> dict[str, Any]:
+    """Load the OpenAPI JSON contract served by the synthetic pairing fixture."""
     try:
         return json.loads(CONTRACT.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -33,6 +34,8 @@ CONTRACT_BODY = load_contract()
 
 
 class FixtureHandler(BaseHTTPRequestHandler):
+    """HTTP handler serving synthetic health, OpenAPI, auth, and chat fixture endpoints."""
+
     server_version = "OwlyFixture/1"
 
     def log_message(self, *_args: object) -> None:
@@ -104,6 +107,7 @@ class FixtureHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
+    """Start the local HTTP(S) fixture server and emit machine-readable readiness lines."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=0)

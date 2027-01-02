@@ -72,11 +72,13 @@ REQUIRED_PATHS = {
 
 
 def fail(message: str) -> NoReturn:
+    """Print an error message to stderr and exit with status 1."""
     print(f"contracts: error: {message}", file=sys.stderr)
     raise SystemExit(1)
 
 
 def git_bytes(backend: Path) -> bytes:
+    """Read the pinned backend OpenAPI snapshot directly from Git object storage."""
     if not backend.is_dir():
         fail(f"backend checkout does not exist: {backend}")
     check = subprocess.run(
@@ -102,6 +104,7 @@ def git_bytes(backend: Path) -> bytes:
 
 
 def parse_spec(raw: bytes, source: str) -> dict[str, Any]:
+    """Validate that raw JSON bytes match the pinned OpenAPI 3.1.0 v0.6.0 schema."""
     try:
         value = json.loads(raw)
     except json.JSONDecodeError as exc:
@@ -197,6 +200,7 @@ def shared_projection(raw: bytes) -> dict[str, Any]:
 
 
 def refresh(backend: Path) -> int:
+    """Copy the pinned backend OpenAPI snapshot, lock file, and fixtures into the repo."""
     raw = git_bytes(backend)
     spec = parse_spec(raw, f"{BACKEND_SPEC}@{BACKEND_COMMIT}")
     changed = [str(path.relative_to(ROOT)) for path in CONTRACT_FILES if write_if_changed(path, raw)]
@@ -225,6 +229,7 @@ def load_lock() -> dict[str, Any]:
 
 
 def check(backend: Path, check_fixtures: bool = True) -> int:
+    """Verify local OpenAPI snapshots, lock metadata, and versioned fixtures against Git."""
     raw = git_bytes(backend)
     parse_spec(raw, f"{BACKEND_SPEC}@{BACKEND_COMMIT}")
     expected_hash = hashlib.sha256(raw).hexdigest()
@@ -341,6 +346,7 @@ def fetch_json(base_url: str, route: str, token: str | None) -> tuple[int, dict[
 
 
 def capture_live(base_url: str, mode: str, token: str | None, output: Path) -> int:
+    """Capture sanitized HTTP responses from a running local or shared gateway."""
     routes = {
         "local": ("/api/openapi.json", "/api/providers"),
         "shared": ("/health", "/api/openapi.json", "/api/providers", "/api/history"),
@@ -411,6 +417,7 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Parse CLI arguments and dispatch to refresh, check, or capture-live."""
     args = parser().parse_args(argv)
     if args.command == "refresh":
         return refresh(args.backend)

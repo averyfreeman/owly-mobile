@@ -65,6 +65,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 
+/**
+ * Single-activity Compose entry point for the Owly Android client.
+ *
+ * Configures edge-to-edge rendering, binds [OwlyViewModel] state to [OwlyApp],
+ * and triggers session re-validation whenever the activity enters the foreground.
+ */
 class MainActivity : ComponentActivity() {
     private val model by viewModels<OwlyViewModel>()
 
@@ -265,6 +271,15 @@ private fun ChatCard(entry: ChatEntry) {
 }
 
 private val inlineMarkup = Regex("(`[^`]+`|\\*\\*[^*]+\\*\\*|\\*[^*]+\\*|!?\\[([^]]+)]\\(([^)]+)\\))")
+
+/**
+ * Converts a safe subset of assistant Markdown (fenced code blocks, ATX headings,
+ * bullet lists, inline code, bold, italic, and link labels) into a Compose
+ * `AnnotatedString` without executing raw HTML or opening external URLs.
+ *
+ * @param text Raw Markdown string returned by the gateway.
+ * @return Styled `AnnotatedString` suitable for Material 3 `Text`.
+ */
 internal fun markdown(text: String) = buildAnnotatedString {
     var codeBlock = false
     text.lines().forEachIndexed { index, raw ->
@@ -357,11 +372,21 @@ private fun SettingLink(label: String, supported: Boolean, navigate: (String) ->
     }
 }
 
+/**
+ * Renders a screen section heading with TalkBack heading semantics.
+ *
+ * @param text Heading label text.
+ */
 @Composable
 internal fun Heading(text: String) {
     Text(text, Modifier.padding(vertical = 12.dp).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
 }
 
+/**
+ * Renders an error feedback banner annotated as a polite accessibility live region.
+ *
+ * @param text Redacted, user-facing error message.
+ */
 @Composable
 internal fun Feedback(text: String) {
     Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)

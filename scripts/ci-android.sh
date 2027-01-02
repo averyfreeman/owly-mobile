@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
-# Run deterministic Android CI checks and collect sanitized evidence.
+# @file ci-android.sh
+# @brief Run deterministic Android CI checks and collect sanitized evidence.
+# @description
+#   Executes contract verification, unit tests, Android Lint, debug/release APK
+#   assembly, optional connected instrumentation tests (OWLY_RUN_CONNECTED=1),
+#   and release artifact verification, logging outputs under artifacts/android-ci.
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

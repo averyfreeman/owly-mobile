@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# Protected prerelease gate: install the exact signed APK, compare each pinned
-# TLS gateway contract, exercise local and shared flows, then verify installed
-# bytes are identical to the published artifact.
+# @file qa-android-release.sh
+# @brief Protected prerelease gate exercising local and shared TLS gateways.
+# @description
+#   Installs the exact signed release APK on an emulator, verifies both pinned
+#   TLS gateway contracts, drives end-to-end local and shared UI smoke flows,
+#   and confirms the installed APK bytes match the published release artifact.
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

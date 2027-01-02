@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
-# Build and verify the release APK. Signing is protected and opt-in.
-# Local builds without OWLY_RELEASE_* variables intentionally produce an
-# unsigned APK; CI must provide protected secrets and set OWLY_REQUIRE_SIGNED=1.
+# @file release-apk.sh
+# @brief Build and verify the Android release APK with opt-in protected signing.
+# @description
+#   Local builds without OWLY_RELEASE_* secrets intentionally emit an unsigned
+#   APK. CI provides protected signing variables and sets OWLY_REQUIRE_SIGNED=1
+#   to verify the certificate fingerprint and write manifest.json plus SHA-256.
+# @arg --verify-only Verify an already-built release APK without rebuilding.
+# @arg --artifact-dir path Destination directory for release artifacts.
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

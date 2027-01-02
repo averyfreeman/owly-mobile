@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Optional real-gateway gate. It refuses cleartext and only sends credentials
-# when OWLY_RUN_AUTH_GATE=1 is explicitly set.
+# @file backend-tls-gate.sh
+# @brief Optional real-gateway HTTPS contract and auth verification gate.
+# @description
+#   Refuses cleartext URLs, compares GET /api/openapi.json with the pinned
+#   snapshot, and only sends credentials when OWLY_RUN_AUTH_GATE=1 is set.
+# @arg $1 string Optional HTTPS gateway base URL (defaults to OWLY_BACKEND_URL).
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

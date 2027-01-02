@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
-# Provision and verify the reproducible local Android toolchain.
+# @file bootstrap-android.sh
+# @brief Provision and verify the reproducible local Android toolchain.
+# @description
+#   Verifies or installs JDK 17 and Gradle via Homebrew, locates the Android SDK
+#   (optionally installing platform 36 and build-tools 36.0.0 when
+#   OWLY_BOOTSTRAP_INSTALL_SDK=1), and prints the resolved Gradle toolchain.
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

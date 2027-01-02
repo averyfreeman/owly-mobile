@@ -21,10 +21,14 @@ BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 
 
 class SmokeFailure(Exception):
+    """Raised when an ADB UI smoke assertion or prerequisite check fails."""
+
     pass
 
 
 class Device:
+    """Minimal ADB and uiautomator wrapper for driving the installed Android APK."""
+
     def __init__(self, adb_path: str, serial: str) -> None:
         self.adb = [adb_path, "-s", serial]
 
@@ -76,6 +80,7 @@ class Device:
 
 
 def smoke() -> None:
+    """Pair, send a chat prompt, verify restart persistence, and sign out on the device."""
     serial = os.environ.get("ANDROID_SERIAL", "")
     origin = os.environ.get("OWLY_SMOKE_GATEWAY_URL", "")
     pairing = os.environ.get("OWLY_SMOKE_PAIRING_CODE", "")

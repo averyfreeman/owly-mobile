@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
-# Build/install/debug-smoke the exact debug APK on a device or API 36 emulator,
-# collecting UI-tree, screenshot, logcat, and checksum evidence.
+# @file qa-android.sh
+# @brief Build, install, and smoke-test the debug APK on an API 36 device or emulator.
+# @description
+#   Collects UI hierarchy XML, screenshots, redacted logcat output, APK SHA-256
+#   checksums, and optional connected instrumentation test logs.
+# @arg --serial string Target ADB device or emulator serial.
+# @arg --artifact-dir path Output directory for QA artifacts.
+# @arg --no-build Skip assembling the debug APK before installation.
+# @arg --start-emulator Launch the configured headless AVD if no device is attached.
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

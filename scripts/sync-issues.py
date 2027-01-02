@@ -30,6 +30,8 @@ API_VERSION = "2022-11-28"
 
 @dataclass(frozen=True)
 class Ticket:
+    """Parsed vertical-slice ticket entry from specs/001-android-client/tasks.md."""
+
     number: str
     title: str
     body: str
@@ -47,6 +49,7 @@ class Ticket:
 
 
 def parse_tickets(path: Path) -> list[Ticket]:
+    """Parse ticket sections and verify each carries its stable HTML marker."""
     source = path.read_text(encoding="utf-8")
     tickets: list[Ticket] = []
     for match in TICKET_RE.finditer(source):
@@ -161,6 +164,7 @@ def ensure_dependency(repo: str, issue_number: str, blocker_id: int) -> bool:
 
 
 def main() -> int:
+    """Preview or apply sanitized ticket synchronization against GitHub Issues."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--tasks",
