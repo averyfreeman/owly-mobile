@@ -1,0 +1,67 @@
+---
+title: Owly Mobile
+description: Native Android (Kotlin/Compose) and iOS (Swift/SwiftUI) mobile clients for the Owly AI assistant platform.
+template: splash
+hero:
+  tagline: Native Android (Kotlin/Compose) and iOS (Swift/SwiftUI) mobile clients for the Owly AI assistant platform—bringing contract-first chat, hardware-backed pairing, and remote host-owner controls to your pocket.
+  image:
+    file: ../../assets/owly-mascot.png
+    alt: Owly mascot
+  actions:
+    - text: Get Started
+      link: ./guides/getting-started/
+      icon: right-arrow
+    - text: Parity Roadmap (M1–M6)
+      link: ./guides/parity-roadmap/
+      variant: secondary
+    - text: View on GitHub
+      link: https://github.com/averyfreeman/owly-mobile
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Why Owly Mobile?
+
+<CardGrid stagger>
+  <Card title="Contract-First OpenAPI 3.1" icon="document">
+    Every request, response DTO, and capability gate is derived 1:1 from the pinned <code>owly-backend</code> v0.6.0 OpenAPI snapshot via deterministic Git-object checks in <code>scripts/contracts.py</code>.
+  </Card>
+  <Card title="Hardware-Backed Security" icon="approve-check">
+    Production builds enforce HTTPS/WSS, persist 30-day employee sessions in Android Keystore (AES-256-GCM) / iOS Keychain, and keep M6 host-owner tokens strictly in volatile process memory.
+  </Card>
+  <Card title="Local & Shared Gateway Profiles" icon="rocket">
+    Automatically adapts to 52-path local daemons (<code>/ws/chat</code> + status, cost, memory, cron, config) and 19-path shared gateways (durable HTTP threads + host-owner OpenAI settings).
+  </Card>
+  <Card title="Android Today, iOS Parity Ready" icon="laptop">
+    Standalone Kotlin + Jetpack Compose Material 3 client ships independently while preserving a platform-neutral protocol and M1–M6 milestone matrix for Swift/SwiftUI parity.
+  </Card>
+</CardGrid>
+
+## Owly Ecosystem
+
+Explore documentation across all four Owly platform repositories:
+
+<CardGrid>
+  <LinkCard
+    title="Owly Backend"
+    description="Rust gateway daemon (owlyd), OpenAPI 3.1 contract, auth, and provider runtime."
+    href="https://averyfreeman.github.io/owly-backend/"
+  />
+  <LinkCard
+    title="Owly Web"
+    description="Browser client for chat, threads, provider configuration, and gateway dashboards."
+    href="https://averyfreeman.github.io/owly-web/"
+  />
+  <LinkCard
+    title="Owly Desktop"
+    description="Native desktop application with sidecar lifecycle management and local daemon controls."
+    href="https://averyfreeman.github.io/owly-desktop/"
+  />
+  <LinkCard
+    title="Owly Mobile"
+    description="Native Android (Kotlin/Compose) and iOS (Swift/SwiftUI) remote gateway clients."
+    href="https://averyfreeman.github.io/owly-mobile/"
+  />
+</CardGrid>
