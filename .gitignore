@@ -23,3 +23,8 @@ artifacts/
 scripts/__pycache__/
 
 .kotlin/
+
+# Git worktrees and task-runner queue state
+.worktrees/
+.task-runner/
+*.tar.gz
